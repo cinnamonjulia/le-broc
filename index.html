@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Broc — Culinary Fortunes, ILTC Dining Room</title>
+<style>
+  :root {
+    --bg: #140c22;
+    --bg-glow: #2a1745;
+    --cream: #f0e6f7;
+    --gold: #d9b95c;
+    --broc-dark: #3d2461;
+    --broc-mid: #5c3a8e;
+    --broc-light: #b58ae6;
+    --window: #0e0819;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    background: radial-gradient(ellipse at 50% 30%, var(--bg-glow) 0%, var(--bg) 65%);
+    color: var(--cream);
+    font-family: Georgia, 'Times New Roman', serif;
+    padding: 2rem 1rem 3rem;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* mystical star field */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .stars span {
+    position: absolute;
+    color: var(--gold);
+    opacity: 0.5;
+    animation: twinkle 3.5s ease-in-out infinite;
+    font-size: 0.8rem;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 0.8; transform: scale(1.15); }
+  }
+
+  header, .ball-wrap, .verdict, footer { position: relative; z-index: 1; }
+
+  header { text-align: center; }
+
+  .est {
+    font-size: 0.7rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 30px rgba(181, 138, 230, 0.35);
+  }
+
+  h1 .broc { color: var(--broc-light); font-style: italic; }
+
+  .subtitle {
+    margin-top: 0.7rem;
+    font-style: italic;
+    color: #c3b3d6;
+    font-size: 1rem;
+  }
+
+  .kosher {
+    margin-top: 0.8rem;
+    display: inline-block;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(217, 185, 92, 0.45);
+    border-radius: 2rem;
+    padding: 0.35rem 1.1rem;
+  }
+
+  .ball-wrap {
+    position: relative;
+    width: min(340px, 82vw);
+    aspect-ratio: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .ball {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 24%),
+      radial-gradient(circle at 50% 45%, var(--broc-mid) 0%, var(--broc-dark) 55%, #1a0e2e 100%);
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.65),
+      0 0 55px rgba(140, 90, 210, 0.3),
+      inset 0 -18px 40px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.4s ease;
+  }
+
+  .ball-wrap:hover .ball {
+    transform: scale(1.02);
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.65),
+      0 0 80px rgba(160, 110, 230, 0.45),
+      inset 0 -18px 40px rgba(0,0,0,0.45);
+  }
+
+  .ball-wrap.shaking .ball { animation: shake 0.45s ease-in-out infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-10px, 4px) rotate(-4deg); }
+    40% { transform: translate(9px, -6px) rotate(3deg); }
+    60% { transform: translate(-7px, -3px) rotate(-2deg); }
+    80% { transform: translate(8px, 5px) rotate(4deg); }
+  }
+
+  .window {
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1f1236 0%, var(--window) 70%);
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.9), 0 1px 2px rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.1rem;
+    text-align: center;
+  }
+
+  .answer {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--cream);
+    opacity: 1;
+    transition: opacity 0.18s ease;
+  }
+
+  .answer.flicker { opacity: 0.25; }
+
+  .answer .dish {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 0.35rem;
+  }
+
+  .answer.revealed .dish {
+    color: var(--broc-light);
+    font-size: 1.15rem;
+    text-shadow: 0 0 18px rgba(181, 138, 230, 0.5);
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #9d8bb5;
+  }
+
+  .verdict {
+    min-height: 1.6rem;
+    font-style: italic;
+    color: #c3b3d6;
+    text-align: center;
+    max-width: 34rem;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .verdict.show { opacity: 1; }
+
+  footer {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #7c6c95;
+    text-align: center;
+    line-height: 1.9;
+  }
+
+  .music-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    font-family: inherit;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(20, 12, 34, 0.7);
+    border: 1px solid rgba(217, 185, 92, 0.45);
+    border-radius: 2rem;
+    padding: 0.5rem 1.1rem;
+    cursor: pointer;
+    transition: box-shadow 0.3s ease, color 0.3s ease;
+  }
+
+  .music-btn:hover { box-shadow: 0 0 18px rgba(217, 185, 92, 0.35); }
+
+  .music-btn.playing {
+    color: var(--broc-light);
+    border-color: rgba(181, 138, 230, 0.55);
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<button class="music-btn" id="musicBtn" aria-pressed="false">&#9834; Music: Off</button>
+
+<header>
+  <div class="est">Est. tonight &bull; and every night</div>
+  <h1>Le <span class="broc">Broc</span></h1>
+  <div class="subtitle">Culinary fortune-telling &mdash; the ILTC dining room</div>
+  <div class="kosher">&#10017; Everything is kosher &#10017;</div>
+</header>
+
+<div class="ball-wrap" id="ball" role="button" tabindex="0" aria-label="Consult Le Broc to reveal tonight's dinner">
+  <div class="ball">
+    <div class="window">
+      <div class="answer" id="answer">
+        <span class="hint">Tap to consult<br>Le Broc</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="verdict" id="verdict"></div>
+
+<footer>ILTC Dining Room &mdash; Le Broc is never wrong<br>Certified kosher &bull; Certified mystical</footer>
+
+<script>
+  // Everything is kosher: fish with scales, meat without dairy, never shellfish
+  const fancyDishes = [
+    'Duck Confit, cherries in Bordeaux wine',
+    'B&oelig;uf Bourguignon, grandmother\'s way',
+    'Coq au Vin, pearl onions',
+    'Sole Meuni&egrave;re, preserved lemon',
+    'Salmon en Cro&ucirc;te, sorrel sauce',
+    'Foie Gras Torchon, Sauternes jelly',
+    'Rack of Lamb, black garlic & rosemary',
+    'Duck Magret, raspberry gastrique',
+    'Roast Chicken, P&eacute;rigord black truffles',
+    'Ch&acirc;teaubriand, sauce P&eacute;rigueux',
+    'Spring Lamb Navarin',
+    'Line-Caught Sea Bass, fennel confit',
+    'Roasted Halibut, lemon beurre blanc',
+    'Pot-au-Feu Royale',
+    'Wild Mushroom Vol-au-Vent'
+  ];
+
+  const soupNames = [
+    'Broccoli Cheddar Soup',
+    'Velout&eacute; of Broccoli & Aged Cheddar',
+    'Broccoli Cheddar Soup (in a bread bowl, if you\'re lucky)',
+    'Cream of Broccoli, cheddar emulsion',
+    'Broccoli Cheddar Soup, encore'
+  ];
+
+  const verdicts = [
+    'Le Broc has spoken. It is always soup.',
+    'Plus &ccedil;a change, plus c\'est la soupe.',
+    'The Michelin stars go dark. The cheddar is eternal.',
+    'You knew. Deep down, you always knew.',
+    'Ask again tomorrow. (It will still be broccoli cheddar.)',
+    'It is written in the stars. And in the stockpot.',
+    'Quelle surprise. (It is not a surprise.)',
+    'Somewhere, a chef weeps into a velout&eacute;.',
+    'Destiny is a warm green bowl. And it is kosher.',
+    'Bon app&eacute;tit. Again. Forever.'
+  ];
+
+  const ball = document.getElementById('ball');
+  const answer = document.getElementById('answer');
+  const verdict = document.getElementById('verdict');
+  let busy = false;
+
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // scatter mystical stars
+  const stars = document.getElementById('stars');
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span');
+    s.textContent = Math.random() < 0.5 ? '✦' : '✧';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDelay = (Math.random() * 3.5) + 's';
+    s.style.fontSize = (0.5 + Math.random() * 0.7) + 'rem';
+    stars.appendChild(s);
+  }
+
+  function showDish(html) {
+    answer.classList.add('flicker');
+    setTimeout(() => {
+      answer.innerHTML = html;
+      answer.classList.remove('flicker');
+    }, 120);
+  }
+
+  function consult() {
+    if (busy) return;
+    busy = true;
+    verdict.classList.remove('show');
+    answer.classList.remove('revealed');
+    ball.classList.add('shaking');
+
+    // The suspense: starred dishes flicker past, slower and slower
+    const teaseCount = 6 + Math.floor(Math.random() * 3);
+    let delay = 0;
+    let gap = 260;
+    const shuffled = [...fancyDishes].sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < teaseCount; i++) {
+      delay += gap;
+      gap = Math.round(gap * 1.28);
+      const dish = shuffled[i % shuffled.length];
+      setTimeout(() => {
+        showDish('<span class="dish">' + dish + '</span>perhaps&hellip;');
+      }, delay);
+    }
+
+    // The inevitable reveal
+    setTimeout(() => {
+      ball.classList.remove('shaking');
+      answer.classList.add('revealed');
+      showDish('<span class="dish">' + pick(soupNames) + '</span>Tonight. Definitely.');
+      verdict.innerHTML = pick(verdicts);
+      verdict.classList.add('show');
+      busy = false;
+    }, delay + gap + 300);
+  }
+
+  ball.addEventListener('click', consult);
+  ball.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); consult(); }
+  });
+
+  // ── La Valse du Broc ──
+  // An original musette waltz in the spirit of a certain Parisian rat's kitchen.
+  // Accordion-ish reeds (detuned saws), oom-pah-pah bass, 3/4 time, A minor.
+  const musicBtn = document.getElementById('musicBtn');
+  const music = { ctx: null, timer: null, playing: false };
+  window.brocAudio = music;
+
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  // 16 bars of 3 beats. mel: [midi, beats]; chords are oom-pah-pah.
+  const CHORDS = {
+    Am: { root: 45, tones: [57, 60, 64] },
+    Dm: { root: 50, tones: [57, 62, 65] },
+    E7: { root: 40, tones: [56, 59, 62] }
+  };
+  const BARS = [
+    { ch: 'Am', mel: [[69,1],[72,1],[76,1]] },
+    { ch: 'Am', mel: [[81,2],[79,1]] },
+    { ch: 'Dm', mel: [[77,1],[76,1],[74,1]] },
+    { ch: 'Am', mel: [[72,3]] },
+    { ch: 'E7', mel: [[68,1],[71,1],[74,1]] },
+    { ch: 'E7', mel: [[76,2],[74,1]] },
+    { ch: 'Am', mel: [[72,1],[71,1],[69,1]] },
+    { ch: 'Am', mel: [[69,3]] },
+    { ch: 'Am', mel: [[76,1],[81,1],[83,1]] },
+    { ch: 'Am', mel: [[84,2],[83,1]] },
+    { ch: 'Dm', mel: [[81,1],[77,1],[74,1]] },
+    { ch: 'Am', mel: [[76,3]] },
+    { ch: 'E7', mel: [[76,1],[80,1],[83,1]] },
+    { ch: 'E7', mel: [[83,2],[80,1]] },
+    { ch: 'Am', mel: [[81,2],[76,1]] },
+    { ch: 'Am', mel: [[81,3]] }
+  ];
+  const BEAT = 60 / 165;
+  const LOOP = BARS.length * 3 * BEAT;
+
+  function reed(ctx, dest, midi, t, dur, vol) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.025);
+    g.gain.setValueAtTime(vol, Math.max(t + 0.03, t + dur - 0.09));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 2100; f.Q.value = 0.7;
+    f.connect(g); g.connect(dest);
+    [-13, 13].forEach(cents => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = hz(midi);
+      o.detune.value = cents;
+      o.connect(f);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+
+  function thump(ctx, dest, midi, t, dur, vol, type) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(dest);
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = hz(midi);
+    o.connect(g);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  function scheduleLoop(t0) {
+    const { ctx, master } = music;
+    BARS.forEach((bar, i) => {
+      const barT = t0 + i * 3 * BEAT;
+      const ch = CHORDS[bar.ch];
+      thump(ctx, master, ch.root, barT, BEAT * 0.9, 0.16, 'triangle');          // oom
+      [1, 2].forEach(b => ch.tones.forEach(m =>
+        thump(ctx, master, m, barT + b * BEAT, BEAT * 0.45, 0.045, 'triangle') // pah-pah
+      ));
+      let off = 0;
+      bar.mel.forEach(([m, beats]) => {
+        reed(ctx, master, m, barT + off * BEAT, beats * BEAT * 0.92, 0.075);
+        off += beats;
+      });
+    });
+    music.timer = setTimeout(() => {
+      if (music.playing) scheduleLoop(t0 + LOOP);
+    }, (t0 + LOOP - music.ctx.currentTime - 0.4) * 1000);
+  }
+
+  function startMusic() {
+    if (music.playing) return;
+    if (!music.ctx) {
+      music.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      music.master = music.ctx.createGain();
+      music.master.gain.value = 0.5;
+      music.master.connect(music.ctx.destination);
+    }
+    music.ctx.resume();
+    music.playing = true;
+    scheduleLoop(music.ctx.currentTime + 0.1);
+    musicBtn.textContent = '♪ Music: On';
+    musicBtn.classList.add('playing');
+    musicBtn.setAttribute('aria-pressed', 'true');
+  }
+
+  function stopMusic() {
+    music.playing = false;
+    clearTimeout(music.timer);
+    if (music.ctx) music.ctx.suspend();
+    musicBtn.textContent = '♪ Music: Off';
+    musicBtn.classList.remove('playing');
+    musicBtn.setAttribute('aria-pressed', 'false');
+  }
+
+  musicBtn.addEventListener('click', () => music.playing ? stopMusic() : startMusic());
+
+  // The dining room deserves ambiance: strike up the band on first consultation
+  let firstConsult = true;
+  ball.addEventListener('click', () => {
+    if (firstConsult) { firstConsult = false; startMusic(); }
+  });
+</script>
+
+</body>
+</html>
